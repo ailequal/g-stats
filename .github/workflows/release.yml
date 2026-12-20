@@ -169,6 +169,7 @@ jobs:
           name: package-test-logs
           path: .dev/package-test/*.log
           if-no-files-found: ignore
+          include-hidden-files: true # .dev/ is a hidden folder
           retention-days: 14
 
   publish:

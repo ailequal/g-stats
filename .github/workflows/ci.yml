@@ -155,4 +155,5 @@ jobs:
             .dev/**/*.log
             .dev/**/*.png
           if-no-files-found: ignore
+          include-hidden-files: true # .dev/ is a hidden folder
           retention-days: 14

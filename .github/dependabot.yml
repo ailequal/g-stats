@@ -27,6 +27,11 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # The GNOME type definitions follow the supported GNOME Shell (50): a new major version
+      # describes the next GNOME release, and moving to it is a port, not an update.
+      - dependency-name: "@girs/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
     directory: /scripts

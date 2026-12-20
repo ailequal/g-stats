@@ -346,7 +346,8 @@ GitHub Actions runs two workflows, in `.github/workflows/`:
 Each job gets only the permissions it needs (none by default). The actions are pinned to
 commit SHAs, and [Dependabot](../.github/dependabot.yml) opens weekly pull requests to update
 them, the Rust crates, the TypeScript tools and the Python helpers' library, skipping
-versions younger than a week.
+versions younger than a week, and new major versions of the GNOME type definitions
+(`@girs/*`), which describe the next GNOME release: moving to it is a port, not an update.
 
 ### Releasing
 
