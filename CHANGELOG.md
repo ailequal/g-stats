@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-20
+
+### Fixed
+
+- Temperature sensors that measure nothing are no longer shown. Some sensors exist without
+  a real reading: virtual machines' NVMe drives report -273 °C (0 K) or 0 °C, and some
+  firmware uses 127 °C for "invalid". A temperature of 0 °C or less, or of 125 °C or more,
+  now leaves that sensor out of the top bar and the dropdown.
+
 ## [1.0.0] - 2026-12-20
 
 The first release: a lightweight system monitor for the GNOME Shell top bar, inspired by
@@ -63,5 +72,6 @@ Stats for macOS. Developed and tested on Ubuntu 26.04 LTS with GNOME Shell 50 (W
 - No hard disk temperatures; SATA SSDs need the `drivetemp` kernel module.
 - Tested only on Ubuntu 26.04 LTS.
 
-[Unreleased]: https://github.com/ailequal/g-stats/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ailequal/g-stats/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ailequal/g-stats/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ailequal/g-stats/releases/tag/v1.0.0

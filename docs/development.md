@@ -353,7 +353,8 @@ versions younger than a week, and new major versions of the GNOME type definitio
 
 1. `just set-version X.Y.Z` writes the new version into every file that carries it
    (`Cargo.toml`, `extension/package.json`, `extension/metadata.json`,
-   `scripts/pyproject.toml` and their lock files) and checks that they agree.
+   `scripts/pyproject.toml`, their lock files and the example in `docs/protocol.md`) and
+   checks that they agree.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` with the day's
    date and add a new empty `## [Unreleased]` above it. At the bottom, point the
    `[Unreleased]` link at `compare/vX.Y.Z...HEAD` and add

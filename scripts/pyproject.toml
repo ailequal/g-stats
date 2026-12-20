@@ -6,7 +6,7 @@
 # needs none of this.
 [project]
 name = "g-stats-scripts"
-version = "1.0.0"
+version = "1.0.1"
 description = "Test and fixture helpers of g-stats"
 requires-python = ">=3.14"
 dependencies = [

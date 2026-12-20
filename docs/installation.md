@@ -160,8 +160,8 @@ nvm install
 `nvm install` reads `.nvmrc` (`lts/*`), installs the current Node.js LTS release if it is
 missing, and switches this terminal to it. To use it in new terminals too, make it nvm's
 default once: `nvm alias default lts/*`. Keep this folder: updating and uninstalling run
-from it. To build a released version instead of the latest code, check out its tag:
-`git checkout v1.0.0`.
+from it. To build the latest release instead of the latest code, check out its tag:
+`git checkout "$(git describe --tags --abbrev=0)"`.
 
 ### 3. Install with `just` (recommended)
 

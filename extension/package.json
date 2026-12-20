@@ -1,6 +1,6 @@
 {
   "name": "g-stats-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "GNOME Shell side of g-stats: top bar widgets and dropdown",
   "private": true,
   "license": "MIT",
