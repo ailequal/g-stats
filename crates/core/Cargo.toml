@@ -1,0 +1,16 @@
+[package]
+name = "g-stats-core"
+description = "Allocation-conscious readers for Linux /proc and /sys used by the g-stats daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+g-stats-protocol.workspace = true
+if-addrs.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+[env]
+# ts-rs writes the generated TypeScript protocol types here (see `just gen-types`).
+TS_RS_EXPORT_DIR = { value = "extension/src/generated", relative = true }
+# Generated imports end in ".js", as GJS's ES module loader needs.
+TS_RS_IMPORT_EXTENSION = "js"

@@ -1,0 +1,22 @@
+# Desktop on Ethernet: a desktop computer on a wired connection.
+#
+# Use it if: your computer has no battery and is on a cable.
+# - Measures the wired interface by name, even when another connection (a VPN, Wi-Fi) holds
+#   the internet route. Replace "enp3s0" with yours: `ip -br link` lists them. A name that
+#   does not exist shows the network as offline.
+# - No slowdown in GNOME's Power Saver mode: there is no battery to save.
+# - In the middle of the top bar, right after the clock, and in Fahrenheit.
+#
+#   cp config/examples/desktop-ethernet.toml ~/.config/g-stats/config.toml
+
+power_saver_interval_ms = 0
+
+[panel]
+box = "center"
+position = 1
+
+[network]
+interface = "enp3s0"
+
+[sensors]
+unit = "fahrenheit"

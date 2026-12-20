@@ -1,0 +1,33 @@
+# Stats-like: for people coming from Stats (https://github.com/exelban/stats) on macOS.
+#
+# The top bar shows what a typical Stats menu bar shows: network speed (two rows), RAM and
+# CPU bar charts (CPU: one bar per physical core) and the average CPU temperature, all
+# monochrome. This file switches to Stats' look (network dots, vertical "RAM"/"CPU" labels,
+# taller frames) and spells out the settings that already match a Stats setup.
+#
+# Stats setting                                 g-stats
+# Menu bar look                              -> style = "stats"
+# Network "speed" widget                     -> "network" widget
+# RAM "bar_chart" widget                     -> "memory" widget
+# CPU "bar_chart" widget, per core           -> "cpu" widget, per_core = true
+# CPU hyper-threading bars off               -> merge_smt = true
+# Sensors widget, "Average CPU"              -> "sensors" widget, source = "cpu_average"
+# Update interval 1 s                        -> interval_ms = 1000
+#
+# Stats' popups are per module; g-stats has one dropdown, the same for every configuration.
+
+interval_ms = 1000
+
+[panel]
+box = "right"
+position = 0
+widgets = ["network", "memory", "cpu", "sensors"]
+style = "stats"
+
+[cpu]
+per_core = true
+merge_smt = true
+
+[sensors]
+source = "cpu_average"
+unit = "celsius"

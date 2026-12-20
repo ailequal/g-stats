@@ -1,0 +1,15 @@
+# Battery saver: the lowest cost, always.
+#
+# Use it if: you want g-stats as light as possible on battery, not only in Power Saver mode.
+# (Lighter in Power Saver mode needs no file: it refreshes every 2 s there by default.)
+# - Refresh every 2 seconds instead of every second, which halves the CPU time g-stats
+#   uses; every 4 seconds in Power Saver mode.
+# - Only the memory and CPU widgets: fewer widgets, less redrawing.
+#
+#   cp config/examples/battery-saver.toml ~/.config/g-stats/config.toml
+
+interval_ms = 2000
+power_saver_interval_ms = 4000
+
+[panel]
+widgets = ["memory", "cpu"]

@@ -1,0 +1,10 @@
+# Edge case: placement and order. Expected: g-stats in the left box after the existing
+# items (the position is past the end), widgets in reverse order (the dropdown keeps its
+# fixed order), and temperatures in Fahrenheit in both the top bar (°) and the dropdown (°F).
+[panel]
+box = "left"
+position = 10
+widgets = ["sensors", "cpu", "memory", "network"]
+
+[sensors]
+unit = "fahrenheit"

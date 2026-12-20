@@ -1,0 +1,15 @@
+# Build output (Rust, TypeScript, staged extension, packages)
+/target/
+/build/
+
+# Node
+/extension/node_modules/
+
+# Local development state (test shell sandboxes, scratch files)
+/.dev/
+
+# Personal notes and guides, never committed
+/temp/
+
+# Python environment of the test helpers (uv, scripts/pyproject.toml)
+/scripts/.venv/

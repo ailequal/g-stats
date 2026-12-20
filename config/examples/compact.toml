@@ -1,0 +1,17 @@
+# Compact: the narrowest top bar, for crowded panels or small screens.
+#
+# Use it if: the top bar is short of space.
+# - No network widget (the widest one); the speeds are still in the dropdown.
+# - One bar for the whole CPU instead of one per core.
+# - The CPU package temperature, the single most telling value.
+#
+#   cp config/examples/compact.toml ~/.config/g-stats/config.toml
+
+[panel]
+widgets = ["memory", "cpu", "sensors"]
+
+[cpu]
+per_core = false
+
+[sensors]
+source = "cpu_package"

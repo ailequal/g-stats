@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- g-stats RAM: a memory module (board with three chips, contacts with a key notch), drawn
+       on the 16 px grid. Symbolic icon: GNOME Shell recolors it to the panel text color. -->
+  <path fill="#2e3436" fill-rule="evenodd" d="M2 3h12a1 1 0 0 1 1 1v6H1V4a1 1 0 0 1 1-1zM3 5v3h2V5zM7 5v3h2V5zM11 5v3h2V5z"/>
+  <path fill="#2e3436" d="M2 10h1v3H2zM4 10h1v3H4zM6 10h1v3H6zM9 10h1v3H9zM11 10h1v3h-1zM13 10h1v3h-1z"/>
+</svg>

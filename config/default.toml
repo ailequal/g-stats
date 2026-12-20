@@ -1,0 +1,62 @@
+# g-stats configuration
+#
+# Location: $XDG_CONFIG_HOME/g-stats/config.toml (usually ~/.config/g-stats/config.toml).
+# Print this file with:  g-stats-daemon --print-default-config
+#
+# Every key is optional: anything left out uses the value shown here, so you can delete
+# whatever you do not change. Unknown keys and wrong types are errors: g-stats keeps its
+# last valid settings and shows the problem at the top of its dropdown. Changes apply
+# within about two seconds of saving the file; there is nothing to restart.
+# Full reference: docs/configuration.md in the g-stats repository.
+#
+# These options shape the top bar. The dropdown (click the widgets) is the same for every
+# configuration: it always shows every section, except that the temperature unit and the
+# network interface below apply to it too.
+
+# How often the data refreshes, in milliseconds (250-10000). Lower is more responsive,
+# higher uses less CPU: each refresh redraws part of the top bar. The dropdown's charts keep
+# 60 refreshes (one minute at 1000).
+interval_ms = 1000
+# Refresh interval while GNOME's power mode is "Power Saver" (Quick Settings > Power Mode),
+# in milliseconds (250-10000). It only ever slows refreshing down: if interval_ms is already
+# slower, interval_ms is kept. 0 turns this off.
+power_saver_interval_ms = 2000
+
+[panel]
+# Top bar area that holds g-stats: "left", "center" or "right".
+box = "right"
+# Slot inside that area, counted from its left end; 0 is the first slot.
+position = 0
+# Widgets shown in the top bar, left to right. Remove an entry to hide it.
+# Available: "network", "memory", "cpu", "sensors", and "battery" (the laptop's power draw
+# in watts, such as 10.7 W; not shown by default, since GNOME already has a battery icon).
+widgets = ["network", "memory", "cpu", "sensors"]
+# Look of the top bar widgets (the dropdown is the same in both): "gnome" (sized like the
+# top bar's own icons, with CPU and RAM icons and network arrows that light up with
+# traffic) or "stats" (like Stats on macOS: stacked RAM/CPU letters, taller frames, network
+# dots that dim with traffic).
+style = "gnome"
+
+[network]
+# Interface to monitor. "auto" follows the interface that holds the default route (and
+# switches with it between Wi-Fi and Ethernet); otherwise give a name such as "enp3s0" or
+# "wlp2s0" (list them with `ip -br link`).
+interface = "auto"
+
+[cpu]
+# Draw one bar per core instead of a single bar for the whole CPU.
+per_core = true
+# With per_core: merge SMT siblings (hyper-threads) into one bar per physical core.
+# false draws one bar per logical CPU (twice as many on most CPUs).
+merge_smt = true
+# Lightly smooth the top bar's CPU bars: they rise quickly (a spike shows within a second)
+# and fall gently, and ignore changes too small to matter, so they jitter less and redraw
+# less often. The dropdown always shows the exact values. false shows every reading as is.
+smoothing = true
+
+[sensors]
+# Temperature shown in the top bar: "cpu_average" (mean of the per-core sensors) or
+# "cpu_package" (the package sensor; often a few degrees higher). The dropdown lists both.
+source = "cpu_average"
+# Unit of every temperature: "celsius" or "fahrenheit".
+unit = "celsius"

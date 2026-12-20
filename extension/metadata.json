@@ -1,0 +1,8 @@
+{
+  "uuid": "g-stats@ailequal.github.io",
+  "name": "g-stats",
+  "description": "Lightweight system monitor for the top bar: network speed, memory, CPU cores, temperature and, on laptops, battery power. Click it for details: history charts, top processes, sensors and battery health. A small Rust program collects the data; the configuration is one optional file, ~/.config/g-stats/config.toml.",
+  "shell-version": ["50"],
+  "url": "https://github.com/ailequal/g-stats",
+  "version-name": "1.0.0"
+}

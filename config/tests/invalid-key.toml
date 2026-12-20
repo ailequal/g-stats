@@ -1,0 +1,7 @@
+# Edge case: a typo. Expected: the file is rejected with "line 7: unknown field `per_cor`";
+# g-stats keeps its previous settings (the defaults at start-up) and shows the message at
+# the top of the dropdown. The line number is checked by a unit test: keep the typo on the
+# last line when editing these comments.
+
+[cpu]
+per_cor = false

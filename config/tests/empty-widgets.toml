@@ -1,0 +1,4 @@
+# Edge case: no widgets at all. Expected: the top bar shows a small chart icon instead, and
+# clicking it still opens the dropdown with every section.
+[panel]
+widgets = []

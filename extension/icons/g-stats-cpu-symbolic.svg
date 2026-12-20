@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- g-stats CPU: a chip (body ring, die, three pins per side), drawn on the 16 px grid.
+       Symbolic icon: GNOME Shell recolors it to the panel text color. -->
+  <path fill="#2e3436" fill-rule="evenodd" d="M4 3h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM5 5v6h6V5zM7 7h2v2H7z"/>
+  <path fill="#2e3436" d="M4 1h2v2H4zM7 1h2v2H7zM10 1h2v2h-2zM4 13h2v2H4zM7 13h2v2H7zM10 13h2v2h-2zM1 4h2v2H1zM1 7h2v2H1zM1 10h2v2H1zM13 4h2v2h-2zM13 7h2v2h-2zM13 10h2v2h-2z"/>
+</svg>

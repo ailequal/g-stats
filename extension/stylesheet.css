@@ -1,0 +1,149 @@
+/* g-stats top bar and dropdown styles.
+ *
+ * All classes are prefixed with `g-stats-` to avoid clashing with the shell theme or other
+ * extensions. No colors are set: text inherits the panel color, and charts read it from the
+ * theme node, so light, dark and high-contrast panels all work without overrides.
+ * Layout reference: docs/ui.md. */
+
+/* Space between widgets inside the single panel button. */
+.g-stats-box {
+  spacing: 18px;
+}
+
+/* Fixed-width digits: changing values never shift the layout. */
+.g-stats-value {
+  font-feature-settings: "tnum";
+}
+
+/* Network speed: two small rows (upload over download). */
+.g-stats-network-row {
+  spacing: 5px;
+  /* Dot + "999 KB/s", the widest common value, so the widget never resizes. Values are
+   * right-aligned inside, like Stats. */
+  min-width: 64px;
+}
+
+.g-stats-network-value {
+  font-size: 9pt;
+}
+
+/* Network markers, "gnome" style: arrows as tall as the 9pt digits (10 px at 100%), in
+ * em so they follow the text scaling factor like the digits do. */
+.g-stats-arrow {
+  font-size: 9pt;
+  icon-size: 0.8333em;
+}
+
+/* Bar charts: a label next to the frame. */
+.g-stats-bar-chart {
+  spacing: 3px;
+}
+
+.g-stats-style-gnome .g-stats-bar-chart {
+  spacing: 4px;
+}
+
+/* "gnome" style label: same size as the top bar's status icons (Yaru and Adwaita size them
+ * 1.091em of the panel font: 16 px at 100%). */
+.g-stats-icon {
+  icon-size: 1.091em;
+}
+
+/* "stats" style label: tiny stacked letters. */
+.g-stats-vertical-label {
+  font-size: 6pt;
+  text-align: center;
+}
+
+/* Frame: a hairline rounded border; its color is set from the panel foreground color at
+ * runtime (see src/ui/theme.ts), as are the bar and dot colors. */
+.g-stats-chart {
+  margin: 5px 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+/* "gnome" style frame: as tall as the status icons, centered (see .g-stats-icon). */
+.g-stats-chart-icon-size {
+  margin: 0;
+  height: 1.091em;
+}
+
+/* Battery widget, while it shows watts: wide enough for "10.7 W", so the usual values never
+ * shift the bar. "AC" takes only its own width (see src/ui/widgets/battery.ts). */
+.g-stats-battery-watts {
+  min-width: 3.4em;
+  text-align: right;
+}
+
+.g-stats-warning {
+  margin-left: 6px;
+}
+
+/* ── Dropdown ─────────────────────────────────────────────────────────────────────────── */
+
+/* No side padding here: it is inside the scrollable part and the footer, so the overlay
+ * scrollbar (shown only when the sections do not fit) runs in the right margin instead of
+ * over the values. 300 px of content plus 2 x 14 px of margin. */
+.g-stats-dropdown {
+  min-width: 328px;
+  spacing: 14px;
+}
+
+/* The scrollable part (status line and sections); the footer stays below it. 12 px between
+ * sections: with the battery, the whole dropdown just fits a 1080p screen. */
+.g-stats-dropdown-content {
+  spacing: 12px;
+  padding: 0 14px;
+}
+
+.g-stats-status {
+  font-weight: bold;
+  /* Same as the dropdown's minimum width: long messages wrap instead of widening it. */
+  max-width: 300px;
+}
+
+.g-stats-section {
+  spacing: 3px;
+}
+
+.g-stats-section-header {
+  padding-bottom: 3px;
+}
+
+.g-stats-section-title,
+.g-stats-section-value {
+  font-weight: bold;
+}
+
+.g-stats-row {
+  spacing: 12px;
+}
+
+/* Secondary text (row labels, captions, counts) is dimmed with the actor's opacity in code
+ * (DIM_OPACITY in src/ui/dropdown/rows.ts), not with a fixed color, so it works in light
+ * and dark menus alike. */
+
+.g-stats-chart-caption,
+.g-stats-table-title {
+  font-size: 9pt;
+}
+
+.g-stats-history-chart {
+  height: 36px;
+  margin-top: 4px;
+}
+
+.g-stats-process-table {
+  margin-top: 6px;
+  spacing: 2px;
+}
+
+.g-stats-process-count {
+  margin-left: 6px;
+}
+
+.g-stats-footer {
+  spacing: 8px;
+  padding: 4px 14px 0;
+}

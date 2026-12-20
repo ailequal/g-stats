@@ -1,0 +1,19 @@
+# Power user: the most detail in the top bar.
+#
+# Use it if: you want to see everything at a glance, on a laptop.
+# - Adds the battery widget: the power draw in watts (hidden on machines without a battery).
+# - One bar per logical CPU: hyper-threads get their own bars instead of sharing their core's.
+# - Every reading as is: no smoothing of the CPU bars.
+# - The CPU package temperature (often a few degrees above the core average).
+#
+#   cp config/examples/power-user.toml ~/.config/g-stats/config.toml
+
+[panel]
+widgets = ["network", "memory", "cpu", "sensors", "battery"]
+
+[cpu]
+merge_smt = false
+smoothing = false
+
+[sensors]
+source = "cpu_package"

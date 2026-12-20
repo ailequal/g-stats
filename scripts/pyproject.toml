@@ -1,0 +1,19 @@
+# The Python environment of the test and fixture helpers in this folder: the fake UPower and
+# power-profiles-daemon, the screenshots and display scaling of the headless tests, and the
+# fixture anonymizer. uv manages it (scripts/python.sh): it uses a Python that matches
+# requires-python (Ubuntu 26.04's own 3.14, or downloads one), installs the locked
+# dependencies into scripts/.venv, and runs the helpers there. Installing or running g-stats
+# needs none of this.
+[project]
+name = "g-stats-scripts"
+version = "1.0.0"
+description = "Test and fixture helpers of g-stats"
+requires-python = ">=3.14"
+dependencies = [
+    # D-Bus client and server, pure Python with prebuilt speedups; no system bindings needed.
+    "dbus-fast==5.2.0",
+]
+
+[tool.uv]
+# A set of scripts, not a package to build or publish.
+package = false

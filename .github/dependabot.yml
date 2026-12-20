@@ -1,0 +1,36 @@
+# Weekly update pull requests for the pinned dependencies: the actions in the workflows
+# (pinned by commit SHA), the Rust crates, the extension's TypeScript tools and the Python
+# helpers' library. The cooldown skips releases younger than a week. CI runs every check on
+# each pull request; formatting tool upgrades may need `just fmt` (docs/development.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: npm
+    directory: /extension
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: uv
+    directory: /scripts
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

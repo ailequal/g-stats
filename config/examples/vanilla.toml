@@ -1,0 +1,28 @@
+# Vanilla: g-stats exactly as it comes, with every option written out at its default value.
+#
+# Use it if: you want a starting point that lists every option on one screen. Copying it
+# changes nothing (it behaves like having no file); change the values you care about.
+# The full explanation of each option is in config/default.toml and docs/configuration.md.
+#
+#   cp config/examples/vanilla.toml ~/.config/g-stats/config.toml
+
+interval_ms = 1000              # refresh every second (250-10000)
+power_saver_interval_ms = 2000  # every 2 s in GNOME's Power Saver mode (0: no slowdown)
+
+[panel]
+box = "right"                   # "left", "center" or "right" part of the top bar
+position = 0                    # place within that part (0: first)
+widgets = ["network", "memory", "cpu", "sensors"]   # also "battery"
+style = "gnome"                 # or "stats", the look of Stats on macOS
+
+[network]
+interface = "auto"              # follow the internet connection, or a name (`ip -br link`)
+
+[cpu]
+per_core = true                 # one bar per core (false: one bar for the whole CPU)
+merge_smt = true                # hyper-threads of a core share its bar
+smoothing = true                # steadier bars (false: every reading as is)
+
+[sensors]
+source = "cpu_average"          # top bar temperature: "cpu_average" or "cpu_package"
+unit = "celsius"                # or "fahrenheit", everywhere

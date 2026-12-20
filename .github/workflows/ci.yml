@@ -1,0 +1,158 @@
+# CI: on every push to main and every pull request, check formatting, lints and tests, the
+# minimum supported Rust, and run the extension in headless GNOME Shell sessions on Ubuntu
+# 26.04, the supported platform. When this passes on main, the Release workflow
+# (release.yml) publishes a release if the version is new and dated in CHANGELOG.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# No token permissions by default; each job asks only for what it needs.
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push to a pull request replaces the run; runs on main always finish, since a
+  # release waits for them.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JUST_VERSION: "1.60.0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Formatting, lints and tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust (current stable, as rustup gives users)
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt --no-self-update
+          rustup default stable
+          rustc --version
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the TypeScript tools
+        run: just setup
+
+      - name: Formatting, lints, generated types and tests
+        run: just check
+
+      - name: Lock files are up to date
+        run: |
+          cargo metadata --locked --format-version 1 >/dev/null
+          uv lock --check --project scripts
+
+      - name: The release zip builds
+        run: just package
+
+  msrv:
+    name: Tests on Rust 1.85 (the minimum)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.85
+        run: rustup toolchain install 1.85 --profile minimal --no-self-update
+
+      - name: Test the Rust workspace
+        run: cargo +1.85 test --workspace --locked
+
+  gnome-shell:
+    name: Headless GNOME Shell tests
+    needs: check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust (current stable)
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: ${{ env.JUST_VERSION }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install GNOME Shell and Ubuntu's theme
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            gnome-shell yaru-theme-gnome-shell dbus-daemon dbus-user-session libglib2.0-bin
+          gnome-shell --version
+
+      - name: Prepare a runtime directory for the test sessions
+        run: |
+          mkdir -m 0700 "$RUNNER_TEMP/xdg-runtime"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/xdg-runtime" >> "$GITHUB_ENV"
+
+      - name: Install the TypeScript tools
+        run: just setup
+
+      - name: Smoke test, with screenshots
+        run: just smoke .dev/ci/panel.png
+
+      - name: Install, update and uninstall, with and without just
+        run: just install-test
+
+      - name: Reload without a re-login
+        run: just reload-test
+
+      - name: Battery (fake UPower)
+        run: just battery-test
+
+      - name: Power saver (fake power-profiles-daemon)
+        run: just power-saver-test
+
+      - name: The release zip, installed as users do
+        run: just package && just package-test
+
+      - name: Keep the logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gnome-shell-tests
+          path: |
+            .dev/**/*.log
+            .dev/**/*.png
+          if-no-files-found: ignore
+          retention-days: 14

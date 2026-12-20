@@ -1,0 +1,3 @@
+# Edge case: the fastest refresh allowed (4 times per second). Expected: smooth bars,
+# readable numbers, chart captions reading "Last 15 s", and no warning.
+interval_ms = 250

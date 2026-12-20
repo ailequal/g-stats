@@ -1,0 +1,9 @@
+# Minimal: change only what you need; every option left out keeps its default.
+#
+# Use it if: you like g-stats as it is but want it somewhere else. This file only moves it
+# to the left end of the top bar.
+#
+#   cp config/examples/minimal.toml ~/.config/g-stats/config.toml
+
+[panel]
+box = "left"
