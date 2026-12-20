@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-12-20
 
 The first release: a lightweight system monitor for the GNOME Shell top bar, inspired by
@@ -61,4 +63,5 @@ Stats for macOS. Developed and tested on Ubuntu 26.04 LTS with GNOME Shell 50 (W
 - No hard disk temperatures; SATA SSDs need the `drivetemp` kernel module.
 - Tested only on Ubuntu 26.04 LTS.
 
+[Unreleased]: https://github.com/ailequal/g-stats/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/ailequal/g-stats/releases/tag/v1.0.0

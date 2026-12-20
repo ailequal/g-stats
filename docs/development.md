@@ -355,9 +355,10 @@ versions younger than a week, and new major versions of the GNOME type definitio
    (`Cargo.toml`, `extension/package.json`, `extension/metadata.json`,
    `scripts/pyproject.toml` and their lock files) and checks that they agree.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` with the day's
-   date, add a new empty `## [Unreleased]` above it, and the link
-   `[X.Y.Z]: https://github.com/ailequal/g-stats/releases/tag/vX.Y.Z` at the bottom. The
-   date is what asks for the release.
+   date and add a new empty `## [Unreleased]` above it. At the bottom, point the
+   `[Unreleased]` link at `compare/vX.Y.Z...HEAD` and add
+   `[X.Y.Z]: https://github.com/ailequal/g-stats/releases/tag/vX.Y.Z`. The date is what asks
+   for the release.
 3. Run the [release checklist](#release-checklist). `just release-notes` shows the notes
    the release will get.
 4. Commit and push to `main`. When CI passes, the Release workflow creates the tag and the
