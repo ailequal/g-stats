@@ -110,7 +110,9 @@ No supported CPU temperature sensor was found. g-stats reads Intel `coretemp` an
 grep . /sys/class/hwmon/hwmon*/name
 ```
 
-Virtual machines usually have none. To save space, remove `"sensors"` from `panel.widgets`.
+Sensors reading an impossible value (0 °C or less, 125 °C or more) count as missing: they
+exist but measure nothing. Virtual machines usually have no CPU sensor at all, or such
+placeholders. To save space, remove `"sensors"` from `panel.widgets`.
 
 ## An SSD is missing from Sensors
 

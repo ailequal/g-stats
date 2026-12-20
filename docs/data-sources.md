@@ -61,7 +61,11 @@ found, it retries every 30 s.
 | Fans | any hwmon driver except GPU drivers | `fan*_input` (RPM). A device with one or two fans (a laptop) lists them always, `0 RPM` when they stand still; a bank of three or more (a desktop motherboard) lists those that spin or have a `fan*_label`. Several unlabeled fans are numbered `Fan 1`, `Fan 2`… |
 
 Values are in millidegrees Celsius. The top bar value is read every tick (one small file
-per sensor).
+per sensor). A temperature input is used only while it reads a plausible value, above 0 °C
+and below 125 °C: some sensors exist without measuring anything (virtual machines' NVMe
+drives read -273.15 °C, which is 0 K, or 0 °C; some firmware uses 127 °C for "invalid").
+Discovery leaves them out, and a sensor that starts reporting such values later fails its
+read, so discovery runs again without it.
 
 The dropdown's list (detail only) is deliberately short: CPU package, CPU cores (average),
 each SSD (NVMe named from the hwmon `device` link, e.g. `SSD nvme0`; SATA as `SSD sda`), the
@@ -79,7 +83,8 @@ Wi-Fi card (`iwlwifi*`), and the fans. It is rebuilt each time the dropdown open
   standby or keep it from spinning down;
 - the devices of GPU drivers (`amdgpu`, `nouveau`, `radeon`: temperature and fans): g-stats
   does not monitor GPUs ([why](decisions.md#no-gpu-monitoring)), and reading a discrete
-  GPU's sensors can wake it from its power-saving sleep.
+  GPU's sensors can wake it from its power-saving sleep;
+- temperature sensors that report no real value (0 °C or less, 125 °C or more; see above).
 
 SATA temperatures need the `drivetemp` kernel module, which Ubuntu does not load by
 default (see [troubleshooting.md](troubleshooting.md#an-ssd-is-missing-from-sensors)).

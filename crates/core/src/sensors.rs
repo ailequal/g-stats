@@ -10,6 +10,11 @@
 //! | `zenpower` (AMD, out of tree) | `Tdie`, else `Tctl` | `Tccd1`… | — |
 //!
 //! Inputs are in millidegrees Celsius (`Documentation/hwmon/sysfs-interface.rst`).
+//!
+//! Some sensors exist but report no real temperature: virtual machines' `NVMe` drives read
+//! -273.15 °C (0 K) or 0 °C, and some firmware uses values such as 127 °C for "invalid".
+//! Discovery leaves out every temperature input whose reading is not plausible
+//! ([`plausible_celsius`]), so such a sensor never reaches the top bar or the dropdown.
 
 use std::fs;
 use std::io;
@@ -19,6 +24,22 @@ use std::time::{Duration, Instant};
 use g_stats_protocol::{SensorKind, SensorReading, SensorsSample, TemperatureSource};
 
 use crate::Root;
+
+/// Temperatures a working sensor can report, in °C: above freezing (a sensor reading 0 °C
+/// or less reports nothing) and below 125 °C (no CPU or SSD runs that hot; firmware uses
+/// values like 127 °C to mean "invalid").
+const PLAUSIBLE_CELSIUS: std::ops::Range<f32> = 0.001..125.0;
+
+/// Whether a temperature reading in °C can come from a working sensor.
+#[must_use]
+pub fn plausible_celsius(celsius: f32) -> bool {
+    PLAUSIBLE_CELSIUS.contains(&celsius)
+}
+
+/// Whether a `temp*_input` file exists and currently reads a plausible temperature.
+fn plausible_input(root: &Root, path: &PathBuf, buf: &mut String) -> bool {
+    read_celsius(root, path, buf).is_some()
+}
 
 /// How long to wait before looking for sensors again when none were found.
 pub const REDISCOVER_AFTER: Duration = Duration::from_secs(30);
@@ -77,9 +98,10 @@ pub fn discover_cpu_sensors(root: &Root) -> io::Result<CpuSensors> {
         }
 
         let mut best_package: Option<(u8, PathBuf)> = None;
+        let mut buf = String::new();
         for channel in 1..=64 {
             let input = dir.join(format!("temp{channel}_input"));
-            if !root.path(&input).exists() {
+            if !root.path(&input).exists() || !plausible_input(root, &input, &mut buf) {
                 continue;
             }
             let label = root
@@ -108,11 +130,14 @@ pub fn discover_cpu_sensors(root: &Root) -> io::Result<CpuSensors> {
     Ok(sensors)
 }
 
-/// Reads one `temp*_input` file and converts millidegrees to degrees Celsius.
+/// Reads one `temp*_input` file and converts millidegrees to degrees Celsius; `None` when it
+/// cannot be read or the value is not plausible (then the sampler looks for sensors again,
+/// and discovery leaves this one out).
 fn read_celsius(root: &Root, path: &PathBuf, buf: &mut String) -> Option<f32> {
     root.read_into(path, buf).ok()?;
     let millidegrees: i64 = buf.trim().parse().ok()?;
-    Some(millidegrees as f32 / 1000.0)
+    let celsius = millidegrees as f32 / 1000.0;
+    plausible_celsius(celsius).then_some(celsius)
 }
 
 /// Reads the CPU temperature selected in the configuration once per tick.
@@ -290,6 +315,7 @@ pub fn discover_sensor_list(root: &Root) -> io::Result<Vec<SensorSpec>> {
     let mut drives = Vec::new();
     let mut wifi = Vec::new();
     let mut fans = Vec::new();
+    let mut buf = String::new();
     for dir in hwmon_dirs(root)? {
         let Ok(name) = root.read_trimmed(dir.join("name")) else {
             continue;
@@ -298,8 +324,9 @@ pub fn discover_sensor_list(root: &Root) -> io::Result<Vec<SensorSpec>> {
             continue;
         }
         let temp1 = dir.join("temp1_input");
+        let has_temp = plausible_input(root, &temp1, &mut buf);
         match name.as_str() {
-            "nvme" if root.path(&temp1).exists() => {
+            "nvme" if has_temp => {
                 // `device` links to the controller, e.g. `../../nvme0`.
                 let device = fs::read_link(root.path(dir.join("device")))
                     .ok()
@@ -311,7 +338,7 @@ pub fn discover_sensor_list(root: &Root) -> io::Result<Vec<SensorSpec>> {
                     vec![temp1],
                 ));
             }
-            "drivetemp" if root.path(&temp1).exists() => {
+            "drivetemp" if has_temp => {
                 if let Some(block) = sata_ssd_name(root, &dir) {
                     drives.push(spec(
                         &format!("SSD {block}"),
@@ -320,7 +347,7 @@ pub fn discover_sensor_list(root: &Root) -> io::Result<Vec<SensorSpec>> {
                     ));
                 }
             }
-            n if n.starts_with("iwlwifi") && root.path(&temp1).exists() => {
+            n if n.starts_with("iwlwifi") && has_temp => {
                 wifi.push(spec("Wi-Fi card", SensorKind::Temperature, vec![temp1]));
             }
             _ => {}
@@ -425,11 +452,14 @@ impl SensorList {
             .map(|spec| {
                 let mut sum = 0.0;
                 for input in &spec.inputs {
-                    root.read_into(input, buf).ok()?;
-                    let raw: f32 = buf.trim().parse().ok()?;
                     sum += match spec.kind {
-                        SensorKind::Temperature => raw / 1000.0,
-                        SensorKind::Fan => raw,
+                        // An implausible reading fails the whole read: the list is then
+                        // discovered again, without that sensor.
+                        SensorKind::Temperature => read_celsius(root, input, buf)?,
+                        SensorKind::Fan => {
+                            root.read_into(input, buf).ok()?;
+                            buf.trim().parse::<f32>().ok()?
+                        }
                     };
                 }
                 Some(SensorReading {
@@ -614,6 +644,89 @@ mod tests {
                 .all(|r| (10.0..120.0).contains(&r.value)),
             "{readings:?}"
         );
+    }
+
+    #[test]
+    fn plausible_temperatures_are_above_freezing_and_below_125() {
+        for (celsius, plausible) in [
+            (-273.15, false),
+            (-5.0, false),
+            (0.0, false),
+            (0.001, true),
+            (45.0, true),
+            (124.9, true),
+            (125.0, false),
+            (127.0, false),
+        ] {
+            assert_eq!(plausible_celsius(celsius), plausible, "{celsius} °C");
+        }
+    }
+
+    #[test]
+    fn sensors_without_a_real_reading_are_left_out() {
+        // Like a virtual machine: NVMe drives reading 0 K or 0 °C, a Wi-Fi card reading 0 K;
+        // and firmware reporting 127 °C for a package sensor it does not have.
+        let base = temp_root("implausible");
+        hwmon(
+            &base,
+            0,
+            "coretemp",
+            &[
+                (1, Some("Package id 0"), 127_000),
+                (2, Some("Core 0"), 45_000),
+                (3, Some("Core 1"), 0),
+                (4, Some("Core 2"), 47_000),
+            ],
+        );
+        hwmon(&base, 1, "nvme", &[(1, None, -273_150)]);
+        hwmon(&base, 2, "nvme", &[(1, None, 0)]);
+        hwmon(&base, 3, "nvme", &[(1, None, 38_850)]);
+        hwmon(&base, 4, "iwlwifi_1", &[(1, None, -273_150)]);
+        let root = Root::new(&base);
+
+        let cpu = discover_cpu_sensors(&root).unwrap();
+        assert!(cpu.packages.is_empty(), "{cpu:?}");
+        assert_eq!(cpu.cores.len(), 2, "{cpu:?}");
+
+        let list = discover_sensor_list(&root).unwrap();
+        let labels: Vec<&str> = list.iter().map(|s| s.label.as_str()).collect();
+        assert_eq!(labels, ["CPU cores (average)", "SSD NVMe"]);
+        assert!(list[1].inputs[0].starts_with("sys/class/hwmon/hwmon3"));
+
+        let mut average = SensorsSampler::new(root.clone(), TemperatureSource::CpuAverage);
+        assert_eq!(average.sample(Instant::now()).cpu_temp, Some(46.0));
+        let mut package = SensorsSampler::new(root, TemperatureSource::CpuPackage);
+        assert_eq!(package.sample(Instant::now()).cpu_temp, None);
+        fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn a_sensor_that_stops_reporting_is_dropped() {
+        let base = temp_root("turns-implausible");
+        hwmon(&base, 0, "coretemp", &[(1, Some("Package id 0"), 50_000)]);
+        hwmon(&base, 1, "nvme", &[(1, None, 40_000)]);
+        hwmon(&base, 2, "iwlwifi_1", &[(1, None, 44_000)]);
+        let root = Root::new(&base);
+
+        let mut list = SensorList::new(root.clone());
+        let labels = |readings: Vec<SensorReading>| -> Vec<String> {
+            readings.into_iter().map(|r| r.label).collect()
+        };
+        assert_eq!(
+            labels(list.read()),
+            ["CPU package", "SSD NVMe", "Wi-Fi card"]
+        );
+        let mut sampler = SensorsSampler::new(root, TemperatureSource::CpuPackage);
+        assert_eq!(sampler.sample(Instant::now()).cpu_temp, Some(50.0));
+
+        // The drive and the package sensor start reading 0 K: both disappear, rather than
+        // showing -273 °C.
+        let hwmon_dir = base.join("sys/class/hwmon");
+        fs::write(hwmon_dir.join("hwmon1/temp1_input"), "-273150\n").unwrap();
+        fs::write(hwmon_dir.join("hwmon0/temp1_input"), "-273150\n").unwrap();
+        assert_eq!(labels(list.read()), ["Wi-Fi card"]);
+        assert_eq!(sampler.sample(Instant::now()).cpu_temp, None);
+        fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]
