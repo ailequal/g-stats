@@ -104,8 +104,7 @@ screen and nothing is sampled while the screen is locked.
 g-stats/
 ├── README.md                 # what it is, the supported setup, install and uninstall
 ├── .github/
-│   ├── workflows/            # CI (checks, headless GNOME Shell tests) and Release
-│   └── dependabot.yml        # weekly updates of the pinned actions and dependencies
+│   └── workflows/            # CI (checks, headless GNOME Shell tests) and Release
 ├── CHANGELOG.md              # Keep a Changelog
 ├── LICENSE                   # MIT
 ├── justfile                  # every task: build, check, install, smoke/nested shells, logs

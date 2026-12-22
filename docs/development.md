@@ -344,10 +344,8 @@ GitHub Actions runs two workflows, in `.github/workflows/`:
 | Release (`release.yml`) | After CI passes on `main`; by hand, to retry | Nothing, unless the commit has a new version with a dated CHANGELOG entry (`scripts/release-plan.sh`). Then: builds `g-stats.zip`, installs it in a headless GNOME Shell (`scripts/package-test.sh`), attests its build provenance, creates the tag `vX.Y.Z` on the tested commit and publishes the release, with the CHANGELOG entry and the install steps as notes (`scripts/release-notes.sh`). |
 
 Each job gets only the permissions it needs (none by default). The actions are pinned to
-commit SHAs, and [Dependabot](../.github/dependabot.yml) opens weekly pull requests to update
-them, the Rust crates, the TypeScript tools and the Python helpers' library, skipping
-versions younger than a week, and new major versions of the GNOME type definitions
-(`@girs/*`), which describe the next GNOME release: moving to it is a port, not an update.
+commit SHAs. They and the other dependencies are updated by hand: nothing opens update pull
+requests.
 
 ### Releasing
 

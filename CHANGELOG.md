@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The extension itself is the same as in 1.0.1.
+
+### Removed
+
+- The Dependabot configuration that opened weekly pull requests to update the dependencies
+  and the pinned GitHub Actions.
+
 ## [1.0.1] - 2026-12-20
 
 ### Fixed
