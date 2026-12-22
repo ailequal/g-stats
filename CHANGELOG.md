@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
 The extension itself is the same as in 1.0.1.
 
 ### Removed
@@ -79,6 +81,7 @@ Stats for macOS. Developed and tested on Ubuntu 26.04 LTS with GNOME Shell 50 (W
 - No hard disk temperatures; SATA SSDs need the `drivetemp` kernel module.
 - Tested only on Ubuntu 26.04 LTS.
 
-[Unreleased]: https://github.com/ailequal/g-stats/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ailequal/g-stats/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/ailequal/g-stats/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ailequal/g-stats/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ailequal/g-stats/releases/tag/v1.0.0

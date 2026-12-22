@@ -21,7 +21,7 @@ refuses a daemon with a different protocol version and reports it in the dropdow
 The first message after start-up.
 
 ```json
-{"type":"hello","protocol":1,"version":"1.0.1"}
+{"type":"hello","protocol":1,"version":"1.0.2"}
 ```
 
 ### `config`

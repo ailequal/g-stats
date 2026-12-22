@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "g-stats-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "g-stats-protocol",
  "if-addrs",
@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "g-stats-daemon"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "g-stats-core",
  "g-stats-protocol",
@@ -46,7 +46,7 @@ dependencies = [
 
 [[package]]
 name = "g-stats-protocol"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
